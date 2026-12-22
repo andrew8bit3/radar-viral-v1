@@ -21,6 +21,7 @@ function PerfilModal({ inicial, onClose, onSave }) {
   const [nombre, setNombre] = useState(inicial?.nombre || '');
   const [plataformas, setPlataformas] = useState(inicial?.plataformas || ['tiktok', 'youtube']);
   const [keywordsTxt, setKeywordsTxt] = useState((inicial?.keywords || []).join('\n'));
+  const [seedAccountsTxt, setSeedAccountsTxt] = useState((inicial?.seed_accounts || []).join('\n'));
   const [minVistasTt, setMinVistasTt] = useState(f0.min_vistas_tiktok ?? 5000);
   const [minLikesTt, setMinLikesTt] = useState(f0.min_likes_tiktok ?? 500);
   const [minLikesRatio, setMinLikesRatio] = useState(f0.min_likes_ratio ?? 0.05);
@@ -63,6 +64,7 @@ function PerfilModal({ inicial, onClose, onSave }) {
       idioma: inicial?.idioma || 'es',
       plataformas,
       keywords: keywordsTxt.split('\n').map((s) => s.trim()).filter(Boolean),
+      seed_accounts: seedAccountsTxt.split('\n').map((s) => s.trim()).filter(Boolean),
       filtros: {
         ...(inicial?.filtros || {}),
         min_vistas_tiktok: Number(minVistasTt) || 0,
@@ -157,6 +159,11 @@ function PerfilModal({ inicial, onClose, onSave }) {
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-300">Keywords (una por linea)</label>
             <textarea rows={4} value={keywordsTxt} onChange={(e) => setKeywordsTxt(e.target.value)} className={inputCls} placeholder="box coquette lima&#10;armen un pedido conmigo" />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-300">Cuentas semilla TikTok (una por linea, @usuario o URL)</label>
+            <textarea rows={3} value={seedAccountsTxt} onChange={(e) => setSeedAccountsTxt(e.target.value)} className={inputCls} placeholder="@zerohourodds&#10;@dathistorico" />
           </div>
 
           {plataformas.length === 0 ? (

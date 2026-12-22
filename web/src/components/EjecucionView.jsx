@@ -41,6 +41,7 @@ export default function EjecucionView({ perfiles, nicho, setNicho, corridas, pip
   const [plataformas, setPlataformas] = useState(['tiktok', 'youtube']);
   const [limit, setLimit] = useState(3);
   const [dryRun, setDryRun] = useState(false);
+  const [searchMode, setSearchMode] = useState('auto');
 
   const [running, setRunning] = useState(pipelineActivo);
   const [logs, setLogs] = useState([]);
@@ -137,6 +138,7 @@ export default function EjecucionView({ perfiles, nicho, setNicho, corridas, pip
           plataformas,
           keywords: kws.length > 0 ? kws : null,
           dry_run: dryRun,
+          search_mode: searchMode,
         }),
       });
       const body = await res.json();

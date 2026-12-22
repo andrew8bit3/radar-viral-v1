@@ -52,6 +52,7 @@ def ejecutar_corrida(
     plataformas: List[str] = ["tiktok", "youtube"],
     custom_keywords: Optional[List[str]] = None,
     dry_run: bool = False,
+    search_mode: str = "auto",
     progress_callback: Optional[Callable[[str], None]] = None,
     stop_event: Optional[Any] = None,
     on_corrida_created: Optional[Callable[[int], None]] = None,
@@ -93,12 +94,17 @@ def ejecutar_corrida(
             log_prog(f"Colectando TikTok para nicho '{nicho_id}'...")
             seed_accounts = perfil.get("seed_accounts") or []
             seed_urls = perfil.get("seed_urls") or []
+            mode = (search_mode or "auto").strip().lower()
+            eff_keywords = [] if mode == "seeds_only" else keywords
+            eff_seeds = [] if mode == "keywords_only" else seed_accounts
+            eff_urls = [] if mode == "keywords_only" else seed_urls
+            log_prog(f"Modo TikTok: {mode} (seeds={len(eff_seeds)}, keywords={len(eff_keywords)})")
             tt_vids, tk_desc = colectar_tiktok(
                 nicho_id,
-                keywords,
+                eff_keywords,
                 limit,
-                seed_accounts=seed_accounts,
-                seed_urls=seed_urls,
+                seed_accounts=eff_seeds,
+                seed_urls=eff_urls,
                 stop_event=stop_event,
                 log_cb=log_prog,
             )

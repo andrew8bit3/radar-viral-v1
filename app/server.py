@@ -44,6 +44,7 @@ class IniciarCorridaModel(BaseModel):
     plataformas: List[str] = ["youtube"]
     keywords: Optional[List[str]] = None
     dry_run: bool = False
+    search_mode: str = "auto"
 
 @app.on_event("startup")
 def startup_event():
@@ -143,8 +144,7 @@ def api_listar_corridas(limit: int = 10):
 
 def _marcar_corrida_cancelada(run_id=None, nicho=None):
     try:
-        db_file = Path(r"C:\radar_viral\data\radar.db")
-        conn = sqlite3.connect(str(db_file)) if db_file.exists() else get_db_connection()
+        conn = get_db_connection()
         cur = conn.cursor()
         if run_id is not None:
             cur.execute(
@@ -158,13 +158,12 @@ def _marcar_corrida_cancelada(run_id=None, nicho=None):
             )
         else:
             cur.execute(
-                "UPDATE corridas SET estado = 'cancelada', resumen_error = COALESCE(NULLIF(resumen_error, ''), 'Detenida por usuario') WHERE estado = 'en_curso'"
+                "UPDATE corridas SET estado = 'cancelada', resumen_error = COALESCE(NULLIF(resumen_error, ''), 'Detenida por usuario') WHERE estado = 'en_curso'",
             )
         conn.commit()
         conn.close()
     except Exception:
         pass
-
 @app.post("/api/corridas/iniciar")
 def api_iniciar_corrida(data: IniciarCorridaModel):
     if not _PIPELINE_LOCK.acquire(blocking=False):
@@ -197,6 +196,7 @@ def api_iniciar_corrida(data: IniciarCorridaModel):
                 plataformas=data.plataformas,
                 custom_keywords=data.keywords,
                 dry_run=data.dry_run,
+                search_mode=data.search_mode,
                 progress_callback=cb,
                 stop_event=_STOP_EVENT,
                 on_corrida_created=on_created
