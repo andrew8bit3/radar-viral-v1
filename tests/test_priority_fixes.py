@@ -1,3 +1,5 @@
+import os
+import tempfile
 import unittest
 import hashlib
 import re
@@ -6,6 +8,25 @@ from app.consolidator import consolidar_receta
 
 class TestPriorityFixes(unittest.TestCase):
 
+
+    def setUp(self):
+        super().setUp()
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self._prev_db = os.environ.get("RADAR_DB_PATH")
+        os.environ["RADAR_DB_PATH"] = os.path.join(self._tmp_dir.name, "test_radar.db")
+        try:
+            from app.db import init_db
+            init_db()
+        except Exception:
+            pass
+
+    def tearDown(self):
+        if self._prev_db is None:
+            os.environ.pop("RADAR_DB_PATH", None)
+        else:
+            os.environ["RADAR_DB_PATH"] = self._prev_db
+        self._tmp_dir.cleanup()
+        super().tearDown()
     def test_a_deterministic_seed_id(self):
         """Test a) Determinismo del ID de seed entre ejecuciones/procesos."""
         s_url = "https://www.tiktok.com/@usuario/video/custom_seed_url_without_digits"
