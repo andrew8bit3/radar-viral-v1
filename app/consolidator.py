@@ -68,7 +68,9 @@ def consolidar_receta(
     version, total_vistos = _next_version_y_total(nicho_id)
     total_vistos = max(total_vistos, n)
     generada_en = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    confianza = "alta" if n >= 6 else ("media" if n >= 3 else "baja")
+    videos_reales = [v for v in videos_analizados_data if v.get("_stats_reales") is not False]
+    muestras_reales = len(videos_reales)
+    confianza = "alta" if n >= 6 and muestras_reales >= 4 else ("media" if n >= 3 and muestras_reales >= 2 else "baja")
 
     duraciones = [float((v.get("metricas_duras") or {}).get("duracion_s") or v.get("duracion_s") or 0.0) for v in videos_analizados_data]
     duraciones = [d for d in duraciones if d > 0]
@@ -88,6 +90,7 @@ def consolidar_receta(
         for v in videos_analizados_data
         if (v.get("metricas_duras") or {}).get("silencios_pct") is not None
     ]
+    scores_list = [float(v.get("score") or 0.0) for v in videos_reales if v.get("score") is not None]
 
     planos_hook, planos_cuerpo, planos_cierre, cadencias = [], [], [], []
     for v in videos_analizados_data:
@@ -108,25 +111,74 @@ def consolidar_receta(
                 if pz is not None:
                     planos_cierre.append(pz)
 
-    duracion_optima = {
-        "min": round(float(np.min(duraciones)), 1) if duraciones else 0.0,
-        "mediana": round(float(np.median(duraciones)), 1) if duraciones else 0.0,
-        "max": round(float(np.max(duraciones)), 1) if duraciones else 0.0,
-    }
-    cortes_mediana = int(round(float(np.median(cortes_totales_list)))) if cortes_totales_list else 0
-    primer_corte_ms = {
-        "p25": int(round(float(np.percentile(primer_corte_list, 25)))) if primer_corte_list else 0,
-        "mediana": int(round(float(np.percentile(primer_corte_list, 50)))) if primer_corte_list else 0,
-        "p75": int(round(float(np.percentile(primer_corte_list, 75)))) if primer_corte_list else 0,
-    }
+    if n == 0 or not duraciones:
+        duracion_optima = {"min": None, "mediana": None, "max": None, "iqr": "sin_muestra"}
+    else:
+        duracion_optima = {
+            "min": round(float(np.min(duraciones)), 1),
+            "mediana": round(float(np.median(duraciones)), 1),
+            "max": round(float(np.max(duraciones)), 1),
+            "iqr": round(float(np.percentile(duraciones, 75) - np.percentile(duraciones, 25)), 1) if len(duraciones) >= 2 else 0.0,
+        }
+
+    if not cortes_totales_list:
+        cortes_mediana = None
+        cortes_iqr = "sin_muestra"
+    else:
+        cortes_mediana = int(round(float(np.median(cortes_totales_list))))
+        cortes_iqr = int(round(float(np.percentile(cortes_totales_list, 75) - np.percentile(cortes_totales_list, 25)))) if len(cortes_totales_list) >= 2 else 0
+
+    if not primer_corte_list:
+        primer_corte_ms = {"p25": None, "mediana": None, "p75": None, "iqr": "sin_muestra"}
+    else:
+        primer_corte_ms = {
+            "p25": int(round(float(np.percentile(primer_corte_list, 25)))),
+            "mediana": int(round(float(np.percentile(primer_corte_list, 50)))),
+            "p75": int(round(float(np.percentile(primer_corte_list, 75)))),
+            "iqr": int(round(float(np.percentile(primer_corte_list, 75) - np.percentile(primer_corte_list, 25)))) if len(primer_corte_list) >= 2 else 0,
+        }
+
+    ph_med = round(float(np.median(planos_hook)), 2) if planos_hook else None
+    ph_iqr = round(float(np.percentile(planos_hook, 75) - np.percentile(planos_hook, 25)), 2) if len(planos_hook) >= 2 else "sin_muestra"
+    pc_med = round(float(np.median(planos_cuerpo)), 2) if planos_cuerpo else None
+    pc_iqr = round(float(np.percentile(planos_cuerpo, 75) - np.percentile(planos_cuerpo, 25)), 2) if len(planos_cuerpo) >= 2 else "sin_muestra"
+    pz_med = round(float(np.median(planos_cierre)), 2) if planos_cierre else None
+    pz_iqr = round(float(np.percentile(planos_cierre, 75) - np.percentile(planos_cierre, 25)), 2) if len(planos_cierre) >= 2 else "sin_muestra"
+
     dur_media_plano = {
-        "hook_0_3s": round(float(np.median(planos_hook)), 2) if planos_hook else 0.0,
-        "cuerpo": round(float(np.median(planos_cuerpo)), 2) if planos_cuerpo else 0.0,
-        "cierre": round(float(np.median(planos_cierre)), 2) if planos_cierre else 0.0,
+        "hook_0_3s": {"mediana": ph_med, "iqr": ph_iqr},
+        "cuerpo": {"mediana": pc_med, "iqr": pc_iqr},
+        "cierre": {"mediana": pz_med, "iqr": pz_iqr},
     }
-    cadencia_resets = round(float(np.median(cadencias)), 2) if cadencias else 0.0
-    cortes_en_beat_pct = round(float(np.median(sync_beat_list)), 1) if sync_beat_list else 0.0
-    silencios_tacticos_pct = round(float(np.median(sil_pct_list)), 1) if sil_pct_list else 0.0
+
+    if not cadencias:
+        cadencia_resets = {"mediana": None, "iqr": "sin_muestra"}
+    else:
+        cadencia_resets = {
+            "mediana": round(float(np.median(cadencias)), 2),
+            "iqr": round(float(np.percentile(cadencias, 75) - np.percentile(cadencias, 25)), 2) if len(cadencias) >= 2 else 0.0,
+        }
+
+    if not sync_beat_list:
+        cortes_en_beat_pct = {"mediana": None, "iqr": "sin_muestra"}
+    else:
+        cortes_en_beat_pct = {
+            "mediana": round(float(np.median(sync_beat_list)), 1),
+            "iqr": round(float(np.percentile(sync_beat_list, 75) - np.percentile(sync_beat_list, 25)), 1) if len(sync_beat_list) >= 2 else 0.0,
+        }
+
+    if not sil_pct_list:
+        silencios_tacticos_pct = {"mediana": None, "iqr": "sin_muestra"}
+    else:
+        silencios_tacticos_pct = {
+            "mediana": round(float(np.median(sil_pct_list)), 1),
+            "iqr": round(float(np.percentile(sil_pct_list, 75) - np.percentile(sil_pct_list, 25)), 1) if len(sil_pct_list) >= 2 else 0.0,
+        }
+
+    score_stats = {
+        "mediana": round(float(np.median(scores_list)), 2) if scores_list else None,
+        "iqr": round(float(np.percentile(scores_list, 75) - np.percentile(scores_list, 25)), 2) if len(scores_list) >= 2 else "sin_muestra",
+    }
 
     ia_validos = [v.get("analisis_ia") or {} for v in videos_analizados_data if not (v.get("analisis_ia") or {}).get("error_ia")]
     denom_ia = max(1, len(ia_validos))
@@ -145,8 +197,9 @@ def consolidar_receta(
     ]
 
     plataformas_inc = sorted(list({str(v.get("plataforma") or "") for v in videos_analizados_data if v.get("plataforma")}))
+    videos_reales = [v for v in videos_analizados_data if v.get("_stats_reales") is not False]
     referentes_top = []
-    for v in sorted(videos_analizados_data, key=lambda x: float(x.get("score") or 0), reverse=True)[:5]:
+    for v in sorted(videos_reales, key=lambda x: float(x.get("score") or 0), reverse=True)[:5]:
         md = v.get("metricas_duras") or {}
         ia = v.get("analisis_ia") or {}
         referentes_top.append({
@@ -313,6 +366,14 @@ Devuelve UNICAMENTE JSON valido con esta estructura exacta:
                 errores_fb.append(str(er))
 
     first_ia = ia_validos[0] if ia_validos else {}
+    res_ej = synth.get("resumen_ejecutivo") or {
+        "que_gana_en_este_nicho": str(first_ia.get("nota_clave") or f"Basado en {n} video(s) medido(s) de {nicho_id}."),
+        "errores_que_matan_retencion": errores_fb[:4] or ["Sin suficientes videos para inferir errores recurrentes"],
+    }
+    if not videos_reales and n > 0:
+        if isinstance(res_ej, dict):
+            res_ej["que_gana_en_este_nicho"] += " [Aviso: No hay muestras de estadísticas reales; se excluyen de promedios y métricas agregadas de engagement]."
+
     receta_dict: Dict[str, Any] = {
         "schema_version": "1.0",
         "meta": {
@@ -321,19 +382,22 @@ Devuelve UNICAMENTE JSON valido con esta estructura exacta:
             "generada_en": generada_en,
             "videos_vistos_total": total_vistos,
             "videos_top_analizados": n,
+            "n": n,
+            "muestras_reales": len(videos_reales),
             "plataformas_incluidas": plataformas_inc or perfil.get("plataformas", []),
-            "confianza_global": confianza,
+            "confianza_global": "baja" if (n < 3 or not videos_reales) else confianza,
+            "score_stats": score_stats,
         },
-        "resumen_ejecutivo": synth.get("resumen_ejecutivo") or {
-            "que_gana_en_este_nicho": str(first_ia.get("nota_clave") or f"Basado en {n} video(s) medido(s) de {nicho_id}."),
-            "errores_que_matan_retencion": errores_fb[:4] or ["Sin suficientes videos para inferir errores recurrentes"],
-        },
+        "resumen_ejecutivo": res_ej,
         "metricas_ritmo": {
             "duracion_optima_s": duracion_optima,
             "cortes_totales_mediana": cortes_mediana,
+            "cortes_totales_iqr": cortes_iqr,
             "primer_corte_ms": primer_corte_ms,
             "duracion_media_plano_s": dur_media_plano,
             "cadencia_resets_visuales_s": cadencia_resets,
+            "cortes_en_beat_pct": cortes_en_beat_pct,
+            "silencios_tacticos_pct": silencios_tacticos_pct,
         },
         "hook_0_3s": synth.get("hook_0_3s") or {
             "ventana_critica_ms": 1500,
@@ -388,14 +452,20 @@ Devuelve UNICAMENTE JSON valido con esta estructura exacta:
         "",
         f"- **Nicho:** `{nicho_id}`",
         f"- **Generada:** `{generada_en}`",
+        f"- **Contexto muestral:** n = {n} (muestras reales con stats: {muestras_reales}), Confianza: `{confianza}`, Dispersión (duración IQR): {duracion_optima.get('iqr', 'sin_muestra')}s",
         f"- **Confianza global:** `{confianza}` ({n} analizados / {total_vistos} vistos en DB)",
         f"- **Plataformas:** {', '.join(receta_dict['meta']['plataformas_incluidas']) or '-'}",
-        "",
+    ]
+    if n < 5 or muestras_reales == 0:
+        lines.append("")
+        lines.append(f"> **⚠️ Nota de Limitaciones:** Muestra chica (n={n}, muestras reales={muestras_reales}). Los valores presentados son indicativos y no deben considerarse una verdad estadística universal.")
+    lines.append("")
+    lines.extend([
         "## Resumen Ejecutivo",
         receta_dict["resumen_ejecutivo"].get("que_gana_en_este_nicho", ""),
         "",
         "### Errores que matan retencion",
-    ]
+    ])
     for e in receta_dict["resumen_ejecutivo"].get("errores_que_matan_retencion", []):
         lines.append(f"- {e}")
 

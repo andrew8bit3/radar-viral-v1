@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import json
 import math
 import re
@@ -99,6 +100,7 @@ def _extraer_item_de_json(obj: Dict[str, Any], nicho_id: str) -> Optional[Dict[s
         "compartidos": compartidos,
         "score": _calcular_score_tiktok(vistas, likes, comentarios, compartidos),
         "_tiene_stats": bool(vistas > 0 or likes > 0),
+        "_stats_reales": True,
     }
 
 
@@ -205,6 +207,7 @@ def _enriquecer_con_ytdlp(url: str, nicho_id: str, video_id: str) -> Optional[Di
             "compartidos": compartidos,
             "score": _calcular_score_tiktok(vistas, likes, comentarios, compartidos),
             "_tiene_stats": bool(vistas > 0 or likes > 0),
+            "_stats_reales": True,
         }
     except Exception:
         return None
@@ -258,6 +261,14 @@ def filtrar_por_regex_y_ratios(candidatos: List[Dict[str, Any]], perfil: Dict[st
         duracion = float(c.get("duracion_s") or 0.0)
         titulo = str(c.get("titulo") or "")
 
+        if duracion > 0 and not (dur_min <= duracion <= dur_max):
+            descartes["duracion"] += 1
+            continue
+
+        if any(rx.search(titulo) for rx in compiled_regexes):
+            descartes["excluir_regex"] += 1
+            continue
+
         if not es_seed:
             if vistas < min_vistas:
                 descartes["vistas"] += 1
@@ -270,13 +281,6 @@ def filtrar_por_regex_y_ratios(candidatos: List[Dict[str, Any]], perfil: Dict[st
                 continue
             if vistas > 0 and (compartidos / vistas) < min_comp_ratio:
                 descartes["compartidos_ratio"] += 1
-                continue
-            if not (dur_min <= duracion <= dur_max):
-                descartes["duracion"] += 1
-                continue
-
-            if any(rx.search(titulo) for rx in compiled_regexes):
-                descartes["excluir_regex"] += 1
                 continue
 
         limpio = {k: v for k, v in c.items() if not k.startswith("_")}
@@ -381,7 +385,7 @@ def colectar_tiktok(
             if not s_url:
                 continue
             m = re.search(r"/video/(\d+)", s_url)
-            vid = m.group(1) if m else str(abs(hash(s_url)) % 10**10)
+            vid = m.group(1) if m else hashlib.sha1(s_url.encode("utf-8")).hexdigest()[:16]
             if video_existe(nicho_id, "tiktok", vid):
                 continue
             info = _enriquecer_con_ytdlp(s_url, nicho_id, vid)
@@ -404,6 +408,7 @@ def colectar_tiktok(
                     "compartidos": 50,
                     "score": 8.0,
                     "_tiene_stats": True,
+                    "_stats_reales": False,
                     "_es_seed": True,
                 }
 

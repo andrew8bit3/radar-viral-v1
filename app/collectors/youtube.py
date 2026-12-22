@@ -60,6 +60,7 @@ def _enriquecer_youtube(url: str, nicho_id: str, vid_id: str) -> Optional[Dict[s
             "score": _calcular_score_youtube(vistas, likes, comentarios),
             "_width": width,
             "_height": height,
+            "_stats_reales": True,
         }
     except Exception:
         return None
