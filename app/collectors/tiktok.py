@@ -42,7 +42,7 @@ def _calcular_score_tiktok(vistas: int, likes: int, comentarios: int, compartido
     shares_r = compartidos / v
     comm_r = comentarios / v
     raw = math.log10(max(vistas, 10)) * 1.15 + likes_r * 22.0 + shares_r * 55.0 + comm_r * 28.0
-    return round(min(10.0, max(0.0, raw)), 3)
+    return round(10.0 * (raw / (raw + 15.0)), 3)
 
 
 def _extraer_item_de_json(obj: Dict[str, Any], nicho_id: str) -> Optional[Dict[str, Any]]:
@@ -374,6 +374,7 @@ def colectar_tiktok(
 
     encontrados: Dict[str, Dict[str, Any]] = {}
     enlaces_dom: Dict[str, str] = {}
+    es_seed_map: Dict[str, bool] = {}
 
     check_stop()
 
@@ -549,9 +550,9 @@ def colectar_tiktok(
                                                 full_u = h if h.startswith("http") else f"https://www.tiktok.com{h}"
                                                 if vid not in encontrados and vid not in enlaces_dom:
                                                     enlaces_dom[vid] = full_u.split("?")[0]
-                                                    enlaces_dom[vid + "_es_seed"] = True
-                                    except Exception:
-                                        pass
+                                                    es_seed_map[vid] = True
+                                    except Exception as e:
+                                        log(f"[TikTok] AVISO extrayendo hrefs en perfil {p_url}: {e}")
                                     break
                                 except Exception as e:
                                     log(f"[TikTok] AVISO en perfil {p_url} (intento {intento_perfil}/2): {str(e)[:120]}")
@@ -638,7 +639,7 @@ def colectar_tiktok(
     if (len(encontrados) < max(limit * 3, 6) or seed_accounts) and enlaces_dom:
         pendientes = [
             (vid, url) for vid, url in enlaces_dom.items()
-            if not vid.endswith("_es_seed") and vid not in encontrados and not video_existe(nicho_id, "tiktok", vid)
+            if vid not in encontrados and not video_existe(nicho_id, "tiktok", vid)
         ][:max(limit * 4, 15)]
         if pendientes:
             log(f"[TikTok] Enriqueciendo {len(pendientes)} links DOM con yt-dlp (stats reales)...")
@@ -646,7 +647,7 @@ def colectar_tiktok(
                 check_stop()
                 info = _enriquecer_con_ytdlp(url, nicho_id, vid)
                 if info:
-                    if enlaces_dom.get(vid + "_es_seed"):
+                    if es_seed_map.get(vid):
                         info["_es_seed"] = True
                     encontrados[vid] = info
 

@@ -13,7 +13,7 @@ def _calcular_score_youtube(vistas: int, likes: int, comentarios: int) -> float:
     likes_r = likes / v
     comm_r = comentarios / v
     raw = math.log10(max(vistas, 10)) * 1.15 + likes_r * 25.0 + comm_r * 35.0
-    return round(min(10.0, max(0.0, raw)), 3)
+    return round(10.0 * (raw / (raw + 15.0)), 3)
 
 
 def _enriquecer_youtube(url: str, nicho_id: str, vid_id: str) -> Optional[Dict[str, Any]]:

@@ -53,9 +53,10 @@ app/
    .venv\Scripts\Activate
    ```
 
-3. **Instalar dependencias de Python**:
+3. **Instalar dependencias de Python e instalar navegadores**:
    ```bash
    pip install -r requirements.txt
+   playwright install chromium
    ```
 
 4. **Instalar dependencias del Frontend (Fase 3)**:

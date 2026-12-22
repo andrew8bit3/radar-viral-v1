@@ -36,6 +36,7 @@ export default function App() {
     await Promise.all(
       listaPerfiles.map(async (p) => {
         try {
+          if (!p.id || p.id === 'undefined') return;
           const [rv, rr] = await Promise.all([
             fetch(`/api/videos?nicho=${encodeURIComponent(p.id)}`).then((r) => (r.ok ? r.json() : [])),
             fetch(`/api/receta/${encodeURIComponent(p.id)}`).then((r) => (r.ok ? r.json() : { existe: false })),
@@ -75,7 +76,7 @@ export default function App() {
   }, [cargarResumenNichos, notify]);
 
   const cargarVideos = useCallback(async (id) => {
-    if (!id) return;
+    if (!id || id === 'undefined') return;
     setLoadingVideos(true);
     try {
       const res = await fetch(`/api/videos?nicho=${encodeURIComponent(id)}`);
@@ -89,7 +90,7 @@ export default function App() {
   }, []);
 
   const cargarReceta = useCallback(async (id) => {
-    if (!id) return;
+    if (!id || id === 'undefined') return;
     setLoadingReceta(true);
     try {
       const res = await fetch(`/api/receta/${encodeURIComponent(id)}`);
@@ -107,7 +108,7 @@ export default function App() {
   }, [cargarBase]);
 
   useEffect(() => {
-    if (!nicho) return;
+    if (!nicho || nicho === 'undefined') return;
     if (tab === 'videos') cargarVideos(nicho);
     if (tab === 'formula') cargarReceta(nicho);
   }, [nicho, tab, cargarVideos, cargarReceta]);

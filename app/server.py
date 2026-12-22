@@ -3,6 +3,7 @@ import json
 import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,7 +15,13 @@ from app.cleanup import limpiar_tmp_completo, calcular_bytes_directorio, get_tmp
 from app.ai_client import cargar_llaves_rotador, mask_key
 from app.pipeline import ejecutar_corrida
 
-app = FastAPI(title="Radar Viral API", version="1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    _marcar_corrida_cancelada()
+    yield
+
+app = FastAPI(title="Radar Viral API", version="1.0", lifespan=lifespan)
 
 # Global lock & active run state for background pipeline
 _PIPELINE_LOCK = threading.Lock()
@@ -257,12 +264,18 @@ def api_corridas_ultimo_log():
 def api_corridas_stream():
     async def event_generator():
         last_idx = 0
+        heartbeat_timer = 0.0
         while _ACTIVE_RUN["running"] or last_idx < len(_ACTIVE_RUN["logs"]):
             while last_idx < len(_ACTIVE_RUN["logs"]):
                 msg = _ACTIVE_RUN["logs"][last_idx]
                 last_idx += 1
+                heartbeat_timer = 0.0
                 yield f"data: {json.dumps({'log': msg, 'running': _ACTIVE_RUN['running'], 'nicho': _ACTIVE_RUN['nicho']}, ensure_ascii=False)}\n\n"
             await asyncio.sleep(0.5)
+            heartbeat_timer += 0.5
+            if heartbeat_timer >= 15.0 and _ACTIVE_RUN["running"]:
+                heartbeat_timer = 0.0
+                yield ": heartbeat\n\n"
         yield f"data: {json.dumps({'running': False, 'message': 'Finalizado'}, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
