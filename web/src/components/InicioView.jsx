@@ -125,7 +125,7 @@ function PerfilModal({ inicial, onClose, onSave }) {
                   setNombre(e.target.value);
                   if (!esEdicion && !idTocado) setId(slugify(e.target.value));
                 }}
-                placeholder="Ej. Kits Coquette - Lima"
+                placeholder="Ej. AMD Ryzen & Radeon - Tech"
                 className={inputCls}
               />
             </div>
@@ -138,7 +138,7 @@ function PerfilModal({ inicial, onClose, onSave }) {
                   setIdTocado(true);
                   setId(e.target.value);
                 }}
-                placeholder="ej_nicho_nuevo"
+                placeholder="amd_ryzen_shorts"
                 className={`${inputCls} ${esEdicion ? 'opacity-60 cursor-not-allowed' : ''}`}
               />
             </div>
@@ -157,13 +157,19 @@ function PerfilModal({ inicial, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Keywords (una por linea)</label>
-            <textarea rows={4} value={keywordsTxt} onChange={(e) => setKeywordsTxt(e.target.value)} className={inputCls} placeholder="box coquette lima&#10;armen un pedido conmigo" />
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-medium text-slate-300">Keywords (una por linea)</label>
+              <span className="text-[10px] text-slate-400">Busca por texto en YT/TT (se ignora en seeds_only). Ej: amd ryzen fps</span>
+            </div>
+            <textarea rows={4} value={keywordsTxt} onChange={(e) => setKeywordsTxt(e.target.value)} className={inputCls} placeholder="amd ryzen 9000 benchmark&#10;radeon rx unboxing shorts" />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Cuentas semilla TikTok (una por linea, @usuario o URL)</label>
-            <textarea rows={3} value={seedAccountsTxt} onChange={(e) => setSeedAccountsTxt(e.target.value)} className={inputCls} placeholder="@zerohourodds&#10;@dathistorico" />
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-medium text-slate-300">Cuentas semilla TikTok (una por linea, @usuario o URL)</label>
+              <span className="text-[10px] text-slate-400">Raspa directo esos perfiles sin buscador. Ej: @amd</span>
+            </div>
+            <textarea rows={3} value={seedAccountsTxt} onChange={(e) => setSeedAccountsTxt(e.target.value)} className={inputCls} placeholder="@amd&#10;@amdgaming" />
           </div>
 
           {plataformas.length === 0 ? (
@@ -203,11 +209,17 @@ function PerfilModal({ inicial, onClose, onSave }) {
                 <input type="number" value={durMax} onChange={(e) => setDurMax(e.target.value)} className={inputCls} />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">Ratio likes</label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="text-[11px] text-slate-400">Ratio likes</label>
+                  <span className="text-[9px] text-slate-500">likes/vistas · ej. 0.05 = 500/10k</span>
+                </div>
                 <input type="number" step="0.005" value={minLikesRatio} onChange={(e) => setMinLikesRatio(e.target.value)} className={inputCls} />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">Ratio shares</label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="text-[11px] text-slate-400">Ratio shares</label>
+                  <span className="text-[9px] text-slate-500">shares/vistas · ej. 0.005 = 50/10k</span>
+                </div>
                 <input type="number" step="0.001" value={minSharesRatio} onChange={(e) => setMinSharesRatio(e.target.value)} className={inputCls} />
               </div>
             </div>
@@ -215,12 +227,18 @@ function PerfilModal({ inicial, onClose, onSave }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Excluir regex (una por linea)</label>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs font-medium text-slate-300">Excluir regex (una por linea)</label>
+                <span className="text-[10px] text-slate-400">Ej: sorteo|giveaway</span>
+              </div>
               <textarea rows={3} value={excluirTxt} onChange={(e) => setExcluirTxt(e.target.value)} className={`${inputCls} font-mono text-xs`} />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Contexto y reglas del nicho</label>
-              <textarea rows={3} value={contexto} onChange={(e) => setContexto(e.target.value)} className={inputCls} placeholder="Que vendes o que estilo buscas analizar..." />
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs font-medium text-slate-300">Contexto y reglas del nicho</label>
+                <span className="text-[10px] text-slate-400">Ej: foco en benchmarks</span>
+              </div>
+              <textarea rows={3} value={contexto} onChange={(e) => setContexto(e.target.value)} className={inputCls} placeholder="Ej. Analizar videos cortos de hardware AMD (Ryzen/Radeon), hooks de FPS, comparativas y claridad técnica." />
             </div>
           </div>
 
