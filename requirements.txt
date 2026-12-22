@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+httpx
+playwright
+yt-dlp
+faster-whisper
+numpy
+Pillow
+python-dotenv
+google-genai

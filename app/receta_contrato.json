@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "nicho": "string",
+    "version": 1,
+    "generada_en": "ISO-8601",
+    "videos_vistos_total": 0,
+    "videos_top_analizados": 0,
+    "plataformas_incluidas": ["tiktok", "youtube"],
+    "confianza_global": "alta | media | baja"
+  },
+  "resumen_ejecutivo": {
+    "que_gana_en_este_nicho": "string",
+    "errores_que_matan_retencion": ["string"]
+  },
+  "metricas_ritmo": {
+    "duracion_optima_s": { "min": 0.0, "mediana": 0.0, "max": 0.0 },
+    "cortes_totales_mediana": 0,
+    "primer_corte_ms": { "p25": 0, "mediana": 0, "p75": 0 },
+    "duracion_media_plano_s": {
+      "hook_0_3s": 0.0,
+      "cuerpo": 0.0,
+      "cierre": 0.0
+    },
+    "cadencia_resets_visuales_s": 0.0
+  },
+  "hook_0_3s": {
+    "ventana_critica_ms": 1500,
+    "patrones_repetidos": [
+      {
+        "patron": "string",
+        "frecuencia_n": 0,
+        "total": 0,
+        "porcentaje": 0,
+        "primer_estimulo_ms": 0,
+        "visual": "string",
+        "texto_pantalla": "string",
+        "audio_inicio": "string"
+      }
+    ],
+    "estructuras_apertura": ["string"]
+  },
+  "estructura_timeline": [
+    {
+      "fase": "hook | desarrollo | climax_reveal | cta",
+      "rango_pct_inicio": 0,
+      "rango_pct_fin": 100,
+      "duracion_tipica_s": 0.0,
+      "objetivo": "string",
+      "tipo_planos": ["string"],
+      "energia_audio": "baja | media | alta"
+    }
+  ],
+  "animaciones_y_visual": {
+    "transiciones_dominantes": [
+      {
+        "tipo": "corte_seco | zoom_punch | whip | fade | slide",
+        "frecuencia_pct": 0,
+        "duracion_frames_60fps": 0
+      }
+    ],
+    "tipografia_y_subtitulos": {
+      "zona_pantalla": "string",
+      "palabras_por_golpe": "string",
+      "animacion_entrada": "string",
+      "resaltado_palabra_activa": true,
+      "con_caja_fondo_pct": 0
+    },
+    "overlays_y_movimiento": {
+      "zoom_punch_por_video_mediana": 0,
+      "escala_min_sugerida": 1.05,
+      "elementos_fijos": ["string"]
+    }
+  },
+  "audio_y_sincronia": {
+    "ratio_voz_vs_musica": "string",
+    "cortes_en_beat_pct": 0,
+    "silencios_tacticos_pct": 0,
+    "sfx_clave": [
+      {
+        "momento": "string",
+        "uso": "string",
+        "frecuencia_pct": 0
+      }
+    ]
+  },
+  "cierre_y_cta": {
+    "patrones_cta": [
+      {
+        "tipo": "string",
+        "inicio_antes_del_fin_s": 0.0,
+        "frecuencia_pct": 0,
+        "estructura": "string"
+      }
+    ],
+    "usa_loop_pct": 0
+  },
+  "reglas_accionables_claude_code": [
+    {
+      "id": "R01",
+      "categoria": "hook | ritmo | animacion | subtitulos | audio | cta",
+      "regla": "string",
+      "valor_objetivo": "string",
+      "evidencia_ratio": "0/0",
+      "prioridad": "alta | media | baja"
+    }
+  ],
+  "referentes_top": [
+    {
+      "plataforma": "tiktok | youtube",
+      "url": "string",
+      "autor": "string",
+      "score": 0.0,
+      "duracion_s": 0.0,
+      "primer_corte_ms": 0,
+      "nota_clave": "string"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+﻿{
+  "nombre": "Sample Short-Form Niche",
+  "slug": "sample_niche",
+  "plataformas": ["tiktok", "youtube"],
+  "keywords": ["tutorial", "breakdown", "workflow"],
+  "seed_accounts": [],
+  "duracion_min_s": 10,
+  "duracion_max_s": 90,
+  "idioma": "es",
+  "objetivo": "Ejemplo neutro para explorar patrones de edicion en TikTok y YouTube Shorts."
+}

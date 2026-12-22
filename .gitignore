@@ -1,0 +1,35 @@
+﻿# Dependencies
+.venv/
+node_modules/
+
+# Environment & Keys
+.env
+keys.txt
+
+# Profiles & Local Data / DB
+perfil_opera_gx/
+perfil_bot_ml/
+data/radar.db
+
+# Temp, Outputs & Audit
+_tmp/
+out/
+salidas/
+_auditoria/
+brief_amd_repo.txt
+
+# Logs & Backups
+*.log
+*.bak*
+*~
+.DS_Store
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Media
+*.mp4
+*.wav
+

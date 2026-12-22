@@ -1,0 +1,15 @@
+{
+    "app_host": "127.0.0.1",
+    "app_port": 8765,
+    "browser_channel": "msedge",
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe",
+    "whisper_model": "small",
+    "whisper_device_prefer": "auto",
+    "gemini_models_preferidos": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash"
+    ],
+    "max_recetas_historial": 5,
+    "tiktok_headless": false
+}
