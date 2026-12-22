@@ -1,46 +1,49 @@
-﻿# Radar Viral (Ingeniería Inversa de Videos Virales)
+> **English Summary:** Local reverse-engineering pipeline for short-form videos (TikTok and YouTube) with SQLite WAL deduplication, `ffprobe`/`ffmpeg` media and audio analysis, `faster-whisper` transcription, Gemini-based synthesis (`receta.json` / `receta.md`), CLI, and a FastAPI/React UI. Includes isolated unit tests (`tests/test_priority_fixes.py`), GitHub Actions CI, and MIT license.
 
-Aplicación local y optimizada de ingeniería inversa de videos virales multinicho (TikTok y YouTube). Diseñada para automatizar la recolección, filtrado estricto, análisis multimedia profundo (storyboards, timestamps, cortes, audio RMS/silencios, transcripciones con `faster-whisper`), análisis multimodal con Google Gemini y consolidación en recetas accionables (`receta.json` y `receta.md`).
+---
+# Radar Viral (Ingenier�a Inversa de Videos Virales)
+
+Aplicaci�n local y optimizada de ingenier�a inversa de videos virales multinicho (TikTok y YouTube). Dise�ada para automatizar la recolecci�n, filtrado estricto, an�lisis multimedia profundo (storyboards, timestamps, cortes, audio RMS/silencios, transcripciones con `faster-whisper`), an�lisis multimodal con Google Gemini y consolidaci�n en recetas accionables (`receta.json` y `receta.md`).
 
 ---
 
-## 🛠️ Arquitectura del Pipeline
+## ??? Arquitectura del Pipeline
 
-El sistema está modularizado bajo `./` (o el directorio de trabajo aislado):
+El sistema est� modularizado bajo `./` (o el directorio de trabajo aislado):
 
 ```text
 app/
-  ├── __init__.py
-  ├── config.py                # Carga de configuración local y perfiles de nicho
-  ├── db.py                    # Base SQLite WAL, deduplicación estricta y control de historial
-  ├── cleanup.py               # Gestión segura de temporales (_tmp/) y cero basura
-  ├── ai_client.py             # Cliente Gemini con rotación de API keys en memoria y parsing robusto
-  ├── collectors/
-  │   ├── tiktok.py            # Recolección Playwright (Edge) con filtros y regex
-  │   └── youtube.py           # Recolección yt_dlp con filtrado por vistas/duración
-  ├── analyzer/
-  │   ├── media.py             # Análisis ffprobe/ffmpeg (cortes de escena, RMS, silencios, Whisper)
-  │   ├── visuals.py           # Generación de storyboards y frames clave de hook
-  │   └── reverse_eng.py       # Prompts multimodales estructurados para Gemini
-  ├── consolidator.py          # Estadísticas en Python y compilación de receta.json / receta.md
-  ├── pipeline.py              # Orquestador general con callbacks y limpieza garantizada
-  ├── cli.py                   # Interfaz de línea de comandos headless
-  └── server.py                # API FastAPI (Fase 3) + UI React/Tailwind
+  +-- __init__.py
+  +-- config.py                # Carga de configuraci�n local y perfiles de nicho
+  +-- db.py                    # Base SQLite WAL, deduplicaci�n estricta y control de historial
+  +-- cleanup.py               # Gesti�n segura de temporales (_tmp/) y cero basura
+  +-- ai_client.py             # Cliente Gemini con rotaci�n de API keys en memoria y parsing robusto
+  +-- collectors/
+  �   +-- tiktok.py            # Recolecci�n Playwright (Edge) con filtros y regex
+  �   +-- youtube.py           # Recolecci�n yt_dlp con filtrado por vistas/duraci�n
+  +-- analyzer/
+  �   +-- media.py             # An�lisis ffprobe/ffmpeg (cortes de escena, RMS, silencios, Whisper)
+  �   +-- visuals.py           # Generaci�n de storyboards y frames clave de hook
+  �   +-- reverse_eng.py       # Prompts multimodales estructurados para Gemini
+  +-- consolidator.py          # Estad�sticas en Python y compilaci�n de receta.json / receta.md
+  +-- pipeline.py              # Orquestador general con callbacks y limpieza garantizada
+  +-- cli.py                   # Interfaz de l�nea de comandos headless
+  +-- server.py                # API FastAPI (Fase 3) + UI React/Tailwind
 ```
 
 ---
 
-## 📋 Requisitos Técnicos
+## ?? Requisitos T�cnicos
 
 - **Python**: 3.12.10 (entorno virtual recomendado en `.venv`).
 - **Node.js**: v22+ (para el frontend de React + Vite + Tailwind en `web/`).
 - **Binarios del Sistema**: `ffmpeg` y `ffprobe` en el `PATH`.
-- **Navegador**: Microsoft Edge (integrado con Playwright vía `channel="msedge"`).
-- **Aceleración GPU (Opcional)**: GPU opcional (soporte ROCm/CUDA/aceleración local con fallback automático a CPU int8 en Whisper).
+- **Navegador**: Microsoft Edge (integrado con Playwright v�a `channel="msedge"`).
+- **Aceleraci�n GPU (Opcional)**: GPU opcional (soporte ROCm/CUDA/aceleraci�n local con fallback autom�tico a CPU int8 en Whisper).
 
 ---
 
-## 🚀 Instalación Paso a Paso
+## ?? Instalaci�n Paso a Paso
 
 1. **Clonar o situarse en el repositorio aislado**:
    ```bash
@@ -67,15 +70,15 @@ app/
    cd ..
    ```
 
-5. **Configuración local (`data/config_local.json`)**:
-   Asegure que los parámetros y rutas de su entorno local estén configurados correctamente. El sistema utiliza de forma segura el rotador de llaves configurado en `variables de entorno (.env / GEMINI_API_KEY)` (si está disponible) o variables de entorno locales.
+5. **Configuraci�n local (`data/config_local.json`)**:
+   Asegure que los par�metros y rutas de su entorno local est�n configurados correctamente. El sistema utiliza de forma segura el rotador de llaves configurado en `variables de entorno (.env / GEMINI_API_KEY)` (si est� disponible) o variables de entorno locales.
 
 ---
 
-## 🖥️ Cómo Ejecutarlo
+## ??? C�mo Ejecutarlo
 
-### 1. Ejecución CLI Headless (Generación de Receta)
-Para procesar un nicho específico (ej. `coquette`) limitando la búsqueda a un número de videos:
+### 1. Ejecuci�n CLI Headless (Generaci�n de Receta)
+Para procesar un nicho espec�fico (ej. `coquette`) limitando la b�squeda a un n�mero de videos:
 ```bash
 python -m app.cli run --nicho coquette --limit 3
 ```
@@ -88,10 +91,10 @@ python -m app.server
 
 ---
 
-## 🔒 Límites Estrictos y Políticas de Seguridad
+## ?? L�mites Estrictos y Pol�ticas de Seguridad
 
-- **Cero Basura**: Todos los archivos temporales (`.mp4`, `.wav`, storyboards PNG) se alojan exclusivamente en `_tmp/<run_id>/<video_id>/` y son purgados automáticamente al finalizar cada corrida (`shutil.rmtree`).
-- **Protección de Credenciales**: No se permite imprimir, registrar ni almacenar claves API en disco, bases de datos ni logs. Rotación segura en memoria.
-- **Deduplicación Estricta**: Verificación previa en `data/radar.db` mediante `UNIQUE(nicho, plataforma, video_id)` antes de cualquier descarga o enriquecimiento.
-- **Control de Historial**: Conservación automática de las últimas 5 recetas por nicho en la base de datos.
+- **Cero Basura**: Todos los archivos temporales (`.mp4`, `.wav`, storyboards PNG) se alojan exclusivamente en `_tmp/<run_id>/<video_id>/` y son purgados autom�ticamente al finalizar cada corrida (`shutil.rmtree`).
+- **Protecci�n de Credenciales**: No se permite imprimir, registrar ni almacenar claves API en disco, bases de datos ni logs. Rotaci�n segura en memoria.
+- **Deduplicaci�n Estricta**: Verificaci�n previa en `data/radar.db` mediante `UNIQUE(nicho, plataforma, video_id)` antes de cualquier descarga o enriquecimiento.
+- **Control de Historial**: Conservaci�n autom�tica de las �ltimas 5 recetas por nicho en la base de datos.
 
