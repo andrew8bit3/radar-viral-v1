@@ -36,6 +36,12 @@ export default function FormulaView({ perfiles, nicho, setNicho, recetaData, loa
     URL.revokeObjectURL(url);
   };
 
+  const fmtMetric = (v) => {
+    if (v == null) return '-';
+    if (typeof v === 'object') return v.mediana ?? '-';
+    return v;
+  };
+
   const r = recetaData?.receta_json;
   const meta = r?.meta || {};
   const ritmo = r?.metricas_ritmo || {};
@@ -166,16 +172,16 @@ export default function FormulaView({ perfiles, nicho, setNicho, recetaData, loa
             <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
               <div className="text-[11px] text-slate-400">Cortes totales (mediana)</div>
               <div className="mt-1 text-xl font-bold text-sky-400">{ritmo.cortes_totales_mediana ?? '-'}</div>
-              <div className="text-[10px] text-slate-500">resets c/{ritmo.cadencia_resets_visuales_s ?? '-'}s</div>
+              <div className="text-[10px] text-slate-500">resets c/{fmtMetric(ritmo.cadencia_resets_visuales_s)}s</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
               <div className="text-[11px] text-slate-400">Plano hook / cuerpo</div>
-              <div className="mt-1 text-xl font-bold text-violet-300">{ritmo.duracion_media_plano_s?.hook_0_3s ?? '-'}s / {ritmo.duracion_media_plano_s?.cuerpo ?? '-'}s</div>
-              <div className="text-[10px] text-slate-500">cierre {ritmo.duracion_media_plano_s?.cierre ?? '-'}s</div>
+              <div className="mt-1 text-xl font-bold text-violet-300">{fmtMetric(ritmo.duracion_media_plano_s?.hook_0_3s)}s / {fmtMetric(ritmo.duracion_media_plano_s?.cuerpo)}s</div>
+              <div className="text-[10px] text-slate-500">cierre {fmtMetric(ritmo.duracion_media_plano_s?.cierre)}s</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
               <div className="text-[11px] text-slate-400">Cortes en beat</div>
-              <div className="mt-1 text-xl font-bold text-emerald-400">{audio.cortes_en_beat_pct ?? '-'}%</div>
+              <div className="mt-1 text-xl font-bold text-emerald-400">{fmtMetric(audio.cortes_en_beat_pct)}%</div>
               <div className="text-[10px] text-slate-500">loop cierre: {cierre.usa_loop_pct ?? 0}%</div>
             </div>
           </div>
@@ -273,7 +279,7 @@ export default function FormulaView({ perfiles, nicho, setNicho, recetaData, loa
               <h3 className="mb-3 text-sm font-bold text-white">Audio, Sincronia y CTA</h3>
               <div className="grid gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
                 <div><span className="text-slate-500">Ratio voz/musica:</span> <span className="text-slate-200">{audio.ratio_voz_vs_musica || '-'}</span></div>
-                <div><span className="text-slate-500">Silencios tacticos:</span> <span className="text-slate-200">{audio.silencios_tacticos_pct ?? 0}%</span></div>
+                <div><span className="text-slate-500">Silencios tacticos:</span> <span className="text-slate-200">{fmtMetric(audio.silencios_tacticos_pct)}%</span></div>
                 <div><span className="text-slate-500">Usa loop final:</span> <span className="text-slate-200">{cierre.usa_loop_pct ?? 0}%</span></div>
               </div>
               {(audio.sfx_clave || []).length > 0 && (

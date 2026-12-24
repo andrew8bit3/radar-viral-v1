@@ -186,6 +186,21 @@ export default function EjecucionView({ perfiles, nicho, setNicho, corridas, pip
           </div>
 
           <div>
+            <label htmlFor="search-mode-select" className="mb-1 block text-xs font-medium text-slate-300">Modo de búsqueda</label>
+            <select
+              id="search-mode-select"
+              value={searchMode}
+              onChange={(e) => setSearchMode(e.target.value)}
+              disabled={running}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none disabled:opacity-60"
+            >
+              <option value="auto">Automático</option>
+              <option value="seeds_only">Solo cuentas seed</option>
+              <option value="keywords_only">Solo palabras clave</option>
+            </select>
+          </div>
+
+          <div>
             <div className="mb-1 flex items-center justify-between">
               <label className="text-xs font-medium text-slate-300">Keywords (editables para esta corrida)</label>
               {perfilActual && (

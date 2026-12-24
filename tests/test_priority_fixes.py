@@ -155,5 +155,29 @@ class TestPriorityFixes(unittest.TestCase):
         self.assertIn("Dispersión", md_3)
         self.assertIn("n = 3", md_3)
 
+    def test_e_receta_md_clean_formatting_no_raw_dicts(self):
+        """Test e) receta.md no expone dicts crudos de Python en métricas con mediana/IQR."""
+        videos = [
+            {
+                "video_id": f"fmt_{i}",
+                "url": f"https://tiktok.com/@sample/video/{i}",
+                "autor": f"creator_{i}",
+                "score": float(7 + i),
+                "_stats_reales": True,
+                "metricas_duras": {
+                    "duracion_s": float(20 + i * 4),
+                    "cortes_totales": 4 + i,
+                    "primer_corte_ms": 1200 + i * 200,
+                    "cortes_s": [1.5, 6.0, 12.0],
+                    "cortes_en_beat_pct": 60.0 + i * 5.0,
+                    "silencios_pct": 4.0 + i,
+                },
+            }
+            for i in range(3)
+        ]
+        _, md = consolidar_receta("sample_niche", 2, videos)
+        self.assertNotIn("{'mediana':", md)
+        self.assertIn("IQR", md)
+
 if __name__ == "__main__":
     unittest.main()

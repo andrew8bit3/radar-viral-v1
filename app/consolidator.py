@@ -473,14 +473,25 @@ Devuelve UNICAMENTE JSON valido con esta estructura exacta:
         lines += [
             "",
             "## Plantilla traducible a escenas de Remotion",
-            "- **Duración sugerida (35–60s):** Adaptar gancho y ritmo de los videos analizados al lore de un héroe de Dota 2.",
+            "- **Duración sugerida (35–60s):** Adaptar gancho y ritmo de los videos analizados al guion narrativo del nicho seleccionado.",
             "- **Estructura por Beats:**",
             "  - *Setup (0–5s):* Gancho visual fuerte + pregunta o premisa inmersiva (estilo low poly / 3D animado).",
             "  - *Escalada (5–25s):* Desarrollo narrativo con cambios de plano cada 2–3s y subtítulos dinámicos de alto contraste.",
-            "  - *Giro (25–45s):* Clímax de la historia o revelación del lore.",
+            "  - *Giro (25–45s):* Clímax de la historia o revelación principal.",
             "  - *Cliffhanger / Cierre (45–60s):* 'PART 1' o loop narrativo para maximizar retención y repetición.",
             "- **Encuadre y Escenografía:** Plano medio / cámara estática con zoom lento y elementos visuales reutilizables.",
         ]
+
+    def _fmt_stat(val: Any, unit: str = "") -> str:
+        if isinstance(val, dict):
+            med = val.get("mediana")
+            iqr = val.get("iqr")
+            if med is None:
+                return "N/D"
+            if iqr is not None and iqr != "sin_muestra":
+                return f"{med}{unit} (IQR {iqr})"
+            return f"{med}{unit}"
+        return "N/D" if val is None else f"{val}{unit}"
 
     lines += [
         "",
@@ -488,9 +499,9 @@ Devuelve UNICAMENTE JSON valido con esta estructura exacta:
         f"- **Duracion optima:** {duracion_optima['mediana']}s (min {duracion_optima['min']}s - max {duracion_optima['max']}s)",
         f"- **Primer corte (ms):** mediana `{primer_corte_ms['mediana']}` (p25 `{primer_corte_ms['p25']}` / p75 `{primer_corte_ms['p75']}`)",
         f"- **Cortes totales (mediana):** {cortes_mediana}",
-        f"- **Plano medio (hook / cuerpo / cierre):** {dur_media_plano['hook_0_3s']}s / {dur_media_plano['cuerpo']}s / {dur_media_plano['cierre']}s",
-        f"- **Cadencia resets visuales:** cada {cadencia_resets}s",
-        f"- **Cortes en beat:** {cortes_en_beat_pct}% | **Silencios:** {silencios_tacticos_pct}% | **Loop cierre:** {usa_loop_pct}%",
+        f"- **Plano medio (hook / cuerpo / cierre):** {_fmt_stat(dur_media_plano['hook_0_3s'], 's')} / {_fmt_stat(dur_media_plano['cuerpo'], 's')} / {_fmt_stat(dur_media_plano['cierre'], 's')}",
+        f"- **Cadencia resets visuales:** cada {_fmt_stat(cadencia_resets, 's')}",
+        f"- **Cortes en beat:** {_fmt_stat(cortes_en_beat_pct, '%')} | **Silencios:** {_fmt_stat(silencios_tacticos_pct, '%')} | **Loop cierre:** {usa_loop_pct}%",
         "",
         "## Patrones de Hook (0-3s)",
     ]

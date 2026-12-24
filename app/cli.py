@@ -114,7 +114,7 @@ def main():
 
     # run
     parser_run = subparsers.add_parser("run", help="Ejecuta pipeline de investigación y generación de receta")
-    parser_run.add_argument("--nicho", required=True, help="ID del nicho (ej. coquette)")
+    parser_run.add_argument("--nicho", required=True, help="ID del nicho (ej. sample_niche)")
     parser_run.add_argument("--limit", type=int, default=2, help="Cantidad de videos a analizar")
     parser_run.add_argument("--plataformas", default="youtube", help="Plataformas separadas por coma (tiktok,youtube)")
     parser_run.add_argument("--keywords", help="Keywords personalizadas separadas por coma")

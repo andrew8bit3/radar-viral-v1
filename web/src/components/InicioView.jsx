@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { IconPlus, IconEdit, IconPlay, IconSpark, IconFilm, IconKey, IconClock, IconX } from './Icons.jsx';
 
 function slugify(str) {
