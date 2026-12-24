@@ -28,11 +28,28 @@ PATRON_429 = re.compile(
     re.IGNORECASE,
 )
 
+PATRON_AUTH_INVALID = re.compile(
+    r"("
+    r"API\s*Error[^\n]{0,60}\b(?:401|403)\b|"
+    r"HTTP(?:/\d(?:\.\d)?)?\s+(?:401|403)\b|"
+    r"\"code\"\s*:\s*(?:401|403)\b|"
+    r"status(?:\s+code)?[\s:=]+(?:401|403)\b|"
+    r"\berror[\s:=]+(?:401|403)\b|"
+    r"API_KEY_INVALID|"
+    r"UNAUTHENTICATED|"
+    r"PERMISSION_DENIED|"
+    r"invalid\s+api\s+key|"
+    r"api\s+key\s+not\s+valid"
+    r")",
+    re.IGNORECASE,
+)
+
 PATRON_RETRY_SEC = re.compile(r"retry\s+(?:in|after)\s+([0-9]+(?:\.[0-9]+)?)\s*s", re.IGNORECASE)
 
 _ROTATOR_STATE: Dict[str, Any] = {
     "current_index": 0,
     "cooldowns": {},
+    "invalid_keys": set(),
 }
 DEFAULT_COOLDOWN_SEG = 90
 
@@ -92,17 +109,24 @@ def cargar_llaves_rotador() -> List[Tuple[str, str]]:
 def _obtener_siguiente_llave(llaves: List[Tuple[str, str]]) -> Tuple[int, str, str]:
     total = len(llaves)
     ahora = time.time()
+    invalid_keys = _ROTATOR_STATE.setdefault("invalid_keys", set())
+    valid_indices = [i for i, (alias, _) in enumerate(llaves) if alias not in invalid_keys]
+    if not valid_indices:
+        raise RuntimeError("Todas las llaves de Gemini fueron marcadas como invalidas (401/403).")
+
     start = _ROTATOR_STATE["current_index"] % total
     for offset in range(total):
         idx = (start + offset) % total
+        if idx not in valid_indices:
+            continue
         alias, key = llaves[idx]
         hasta = float(_ROTATOR_STATE["cooldowns"].get(alias, 0))
         if ahora >= hasta:
             _ROTATOR_STATE["current_index"] = idx
             return idx, alias, key
 
-    # Si todas estan en cooldown, elegir la que se libera primero
-    best_idx = min(range(total), key=lambda i: float(_ROTATOR_STATE["cooldowns"].get(llaves[i][0], 0)))
+    # Si todas las validas estan en cooldown, elegir la que se libera primero
+    best_idx = min(valid_indices, key=lambda i: float(_ROTATOR_STATE["cooldowns"].get(llaves[i][0], 0)))
     _ROTATOR_STATE["current_index"] = best_idx
     return best_idx, llaves[best_idx][0], llaves[best_idx][1]
 
@@ -110,6 +134,11 @@ def _obtener_siguiente_llave(llaves: List[Tuple[str, str]]) -> Tuple[int, str, s
 def _marcar_cooldown(alias: str, total: int, segundos: float = DEFAULT_COOLDOWN_SEG) -> None:
     wait = max(30.0, min(600.0, float(segundos)))
     _ROTATOR_STATE["cooldowns"][alias] = time.time() + wait
+    _ROTATOR_STATE["current_index"] = (_ROTATOR_STATE["current_index"] + 1) % max(total, 1)
+
+
+def _marcar_invalida(alias: str, total: int) -> None:
+    _ROTATOR_STATE.setdefault("invalid_keys", set()).add(alias)
     _ROTATOR_STATE["current_index"] = (_ROTATOR_STATE["current_index"] + 1) % max(total, 1)
 
 
@@ -215,6 +244,11 @@ def llamar_gemini_con_meta(
             except Exception as e:
                 err_str = str(e)
                 ultimo_error = err_str[:220]
+                if PATRON_AUTH_INVALID.search(err_str):
+                    _marcar_invalida(alias, total)
+                    if log_cb:
+                        log_cb(f"Gemini llave invalida ({alias}, 401/403), deshabilitada en memoria y rotando...")
+                    break
                 if PATRON_429.search(err_str):
                     m = PATRON_RETRY_SEC.search(err_str)
                     wait_s = float(m.group(1)) + 2.0 if m else DEFAULT_COOLDOWN_SEG

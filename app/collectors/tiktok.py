@@ -434,7 +434,7 @@ def colectar_tiktok(
                 try:
                     browser = p.chromium.launch_persistent_context(
                         user_data_dir=str(perfil_dir),
-                        channel=config.get("browser_channel", "msedge"),
+                        channel=config.get("browser_channel") or None,
                         headless=headless,
                         no_viewport=not headless,
                         args=["--disable-blink-features=AutomationControlled"],

@@ -179,5 +179,25 @@ class TestPriorityFixes(unittest.TestCase):
         self.assertNotIn("{'mediana':", md)
         self.assertIn("IQR", md)
 
+    def test_f_ai_client_skips_invalid_key(self):
+        """Test f) Llaves marcadas como invalidas (401/403) se omiten en la rotacion en memoria."""
+        from app import ai_client
+        prev_invalid = set(ai_client._ROTATOR_STATE.get("invalid_keys", set()))
+        prev_idx = ai_client._ROTATOR_STATE.get("current_index", 0)
+        try:
+            ai_client._ROTATOR_STATE["invalid_keys"] = set()
+            ai_client._ROTATOR_STATE["current_index"] = 0
+            llaves = [("bad_key", "k1"), ("good_key", "k2")]
+            self.assertTrue(ai_client.PATRON_AUTH_INVALID.search("401 API_KEY_INVALID: API key not valid"))
+            ai_client._marcar_invalida("bad_key", len(llaves))
+            _, alias, _ = ai_client._obtener_siguiente_llave(llaves)
+            self.assertEqual(alias, "good_key")
+            ai_client._marcar_invalida("good_key", len(llaves))
+            with self.assertRaises(RuntimeError):
+                ai_client._obtener_siguiente_llave(llaves)
+        finally:
+            ai_client._ROTATOR_STATE["invalid_keys"] = prev_invalid
+            ai_client._ROTATOR_STATE["current_index"] = prev_idx
+
 if __name__ == "__main__":
     unittest.main()

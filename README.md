@@ -31,7 +31,7 @@ app/
 - **Python:** 3.12 (entorno virtual recomendado en `.venv`).
 - **Node.js:** v22+ (para el frontend de React + Vite + Tailwind en `web/`).
 - **Binarios del Sistema:** `ffmpeg` y `ffprobe` en el `PATH`.
-- **Navegador:** Microsoft Edge (por defecto en `data/config_local.json` vía `channel="msedge"`) o Chromium instalado con Playwright.
+- **Navegador:** Playwright sobre motor Chromium. `browser_channel` usa `"msedge"` (Microsoft Edge) por defecto en `data/config_local.json`, pero también soporta `"chrome"` (Google Chrome) o `""` / `null` (Chromium integrado de Playwright).
 - **Aceleración GPU (Opcional):** soporte ROCm/CUDA/aceleración local con fallback automático a CPU `int8` en Whisper.
 
 ## Instalación Paso a Paso
@@ -77,6 +77,6 @@ app/
 ## Límites Estrictos y Políticas de Seguridad
 
 - **Cero Basura:** temporales (`.mp4`, `.wav`, PNG) en `_tmp/<run_id>/<video_id>/` con limpieza automática.
-- **Protección de Credenciales:** sin claves en disco, BD ni logs; rotación en memoria.
+- **Protección de Credenciales:** lee `.env` / `GEMINI_API_KEY` o `keys.txt` en memoria; nunca se escriben claves en el repositorio, la BD ni los logs.
 - **Deduplicación Estricta:** `UNIQUE(nicho, plataforma, video_id)` en `data/radar.db`.
 - **Control de Historial:** últimas 5 recetas por nicho en la base de datos.
